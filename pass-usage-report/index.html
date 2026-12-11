@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporting Center: Pass Usage (mockup)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,700">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Exo:400,500,600,700">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f7;color:#333;font-family:'Source Sans Pro','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.42857}
+a{color:#337ab7;text-decoration:none}
+a:hover{color:#23527c;text-decoration:underline}
+button,input{font-family:inherit}
+input::placeholder{color:#999}
+.hidden{display:none!important}
+
+/* ---------- demo bar (not part of the product) ---------- */
+.demo-bar{background:#2d2a26;color:#fff;padding:10px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:13px}
+.demo-inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.demo-title{font-weight:700;font-size:14px;margin-right:auto}
+.demo-title small{display:block;font-weight:400;opacity:.75;font-size:11px;max-width:520px}
+.demo-title .legend{opacity:.6}
+.seg{display:inline-flex;align-items:center;background:#1a1815;border:1px solid #6b655d;border-radius:8px;padding:3px;gap:3px}
+.seg span{font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:0 6px;color:var(--seg,#fff)}
+.seg button,.seg-btn{border:1px solid #8a837b;background:#3d3934;color:#fff;padding:4px 10px;border-radius:5px;cursor:pointer;font:inherit;font-size:12px}
+.seg button:hover{background:#57524b}
+.seg button[aria-pressed="true"]{background:var(--seg);border-color:var(--seg);color:#1a1815;font-weight:700}
+.seg[data-c="when"]{--seg:#FFC700}.seg[data-c="screen"]{--seg:#8DB8FF}.seg[data-c="device"]{--seg:#C9A7FF}
+.seg{border-color:color-mix(in srgb,var(--seg,#6b655d) 55%,#1a1815)}
+.seg button.seen:not([aria-pressed="true"])::before{content:"\2713  ";color:var(--seg);font-weight:700}
+.seg-btn{border-color:#FFC700;background:transparent;color:#FFC700;font-weight:700;padding:6px 12px}
+html.in-frame .demo-bar{display:none}
+#phone_view{background:#e9ecef;padding:24px 16px 40px;min-height:calc(100vh - 60px)}
+.phone{width:399px;max-width:100%;margin:0 auto;background:#111;border-radius:44px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.phone iframe{display:block;width:375px;max-width:100%;height:740px;border:0;border-radius:32px;background:#fff}
+.phone-cap{text-align:center;font:12px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#555;margin:12px 0 0}
+
+/* ---------- legacy Box Office admin (Bootstrap 3 look) ---------- */
+.nav{background-image:linear-gradient(to bottom,#3c3c3c 0,#222 100%);border-bottom:1px solid #080808;min-height:50px;margin-bottom:20px}
+.nav-in{max-width:1170px;margin:0 auto;padding:0 15px;display:flex;justify-content:space-between;flex-wrap:wrap}
+.nav ul{display:flex;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav a{display:block;padding:15px;line-height:20px;color:#9d9d9d;text-shadow:0 -1px 0 rgba(0,0,0,.25);text-decoration:none}
+.nav a:hover{color:#fff}
+.nav a.active{color:#fff;background-image:linear-gradient(to bottom,#080808 0,#0f0f0f 100%);box-shadow:inset 0 3px 9px rgba(0,0,0,.25)}
+.caret{display:inline-block;width:0;height:0;margin-left:2px;vertical-align:middle;border-top:4px solid;border-right:4px solid transparent;border-left:4px solid transparent}
+.wrap{padding:0 15px}
+h1{max-width:1170px;margin:20px auto 10px;padding-left:10px;font-size:36px;font-weight:500;line-height:1.1}
+.filters{max-width:1170px;margin:20px auto 0;display:flex;flex-wrap:wrap}
+.f{display:flex;align-items:flex-start;padding:0 15px;margin-bottom:.4em}
+.f>label{flex:0 0 33%;padding:0 15px 0 0;text-align:right;font-weight:700;white-space:nowrap;margin:6px 0 5px}
+.f .ctl{flex:1;min-width:0;position:relative}
+.c3{flex:0 0 25%;max-width:25%}.c4{flex:0 0 33.333%;max-width:33.333%}.c1{flex:0 0 8.333%;max-width:8.333%}.c8{flex:0 0 66.666%;max-width:66.666%}.c5{flex:0 0 41.66%;max-width:41.66%}
+.dd{width:100%;border:1px solid #ccc;background:#fff;color:#333;padding:6px 12px;font-size:14px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+.dd[disabled]{opacity:.65;cursor:not-allowed}
+.pop{position:absolute;top:100%;left:0;right:0;z-index:1000;margin-top:2px;padding:5px 0;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:4px;box-shadow:0 6px 12px rgba(0,0,0,.175);max-height:300px;overflow-y:auto;min-width:240px}
+.pop label{display:flex;align-items:center;gap:6px;padding:3px 10px;font-weight:400;cursor:pointer;margin:0}
+.pop .sep{color:#6c757d;padding:3px 10px;font-size:12px}
+.txt{width:100%;height:34px;padding:6px 12px;font-size:14px;color:#555;border:1px solid #ccc;border-radius:4px;box-shadow:inset 0 1px 1px rgba(0,0,0,.075);background:#fff}
+.ig{display:flex}.ig .add{padding:6px 12px;color:#555;background:#eee;border:1px solid #ccc;border-right:0;border-radius:4px 0 0 4px}
+.ig .txt{border-radius:0 4px 4px 0}
+.btn-primary{padding:5px 10px;font-size:12px;line-height:1.5;border-radius:3px;color:#fff;background-image:linear-gradient(to bottom,#337ab7 0,#265a88 100%);border:1px solid #245580;cursor:pointer}
+.tg{margin-bottom:15px}.tg>label{display:block;font-weight:700;margin-bottom:5px}
+.tg .row{display:flex;align-items:center;gap:6px}
+.sw{position:relative;display:inline-block;width:36px;height:20px;cursor:pointer;border:0;padding:0;background:none}
+.sw .bg{position:absolute;inset:0;border-radius:14px;background:#ccc;transition:.3s}
+.sw .knob{position:absolute;height:13px;width:12px;left:4px;bottom:4px;border-radius:50%;background:#fff;transition:.3s}
+.sw[aria-checked="true"] .bg{background:#2196F3}.sw[aria-checked="true"] .knob{transform:translateX(16px)}
+.sw[disabled]{cursor:not-allowed;opacity:.6}
+.main{max-width:1170px;margin:0 auto;display:flex;align-items:flex-start}
+.side{flex:0 0 16.666%;max-width:16.666%;min-width:170px;padding:0 15px}
+.panel{margin-bottom:20px;background:#fff;border:1px solid #ddd;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}
+.panel h4{margin:0;padding:10px 15px;border-bottom:1px solid #ddd;background-image:linear-gradient(to bottom,#f5f5f5 0,#e8e8e8 100%);font-size:16px;font-weight:500}
+.panel ul{list-style:none;margin:0;padding:0}
+.panel li{padding:10px 15px;border-top:1px solid #ddd;margin-top:-1px}
+.panel li.on a{font-weight:700;color:#23527c}
+.lbl-new{display:inline-block;margin-left:6px;padding:.2em .5em .25em;font-size:10px;font-weight:700;line-height:1;color:#fff;background:#5cb85c;border-radius:.25em;vertical-align:middle}
+.view{flex:1;min-width:0;padding:1em 15px;background:#fff}
+.pager{display:inline-flex;align-items:stretch;flex-wrap:wrap}
+.pager button{padding:6px 12px;font-size:16px;line-height:20px;background:#fff;color:#333;border:1px solid #ccc;font-size:14px;cursor:pointer}
+.pager button:hover{background:#e6e6e6}.pager button[disabled]{opacity:.65;cursor:not-allowed;background:#fff}
+.pager .first{border-radius:4px 0 0 4px}.pager .pi{padding:.4em;text-align:center;border-bottom:1px solid #ccc;white-space:nowrap;min-width:110px}
+.pager .csv{font-size:14px;margin-left:4px;border:0;border-radius:0 4px 4px 0;background:#337ab7;color:#fff}.pager .csv:hover{background:#286090}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bg{display:inline-flex}
+.bg button{padding:5px 10px;font-size:12px;line-height:1.5;background:#fff;color:#333;border:1px solid #ccc;cursor:pointer;margin-left:-1px}
+.bg button:first-child{border-radius:3px 0 0 3px;margin-left:0}.bg button:last-child{border-radius:0 3px 3px 0}
+.bg button[aria-pressed="true"]{background:#e6e6e6;box-shadow:inset 0 3px 5px rgba(0,0,0,.125);font-weight:700}
+.summary{padding:10px 15px;margin:0 0 12px;border:1px solid #9acfea;border-radius:4px;color:#31708f;background-image:linear-gradient(to bottom,#d9edf7 0,#b9def0 100%);display:flex;flex-wrap:wrap;gap:6px 22px}
+.summary b{font-size:16px}
+.bubbles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.bub{position:relative;padding:5px 30px 5px 10px;font-size:12px;color:#333;background:#fbfafa;border:1px solid #d6d6d6;border-radius:20px;cursor:pointer}
+.bub b{text-transform:capitalize}.bub i{position:absolute;right:10px;top:3px;color:#999;font-style:normal;font-size:15px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:10pt}
+th{padding:5px;line-height:1.3;color:#fff;background:#005CB9;border-bottom:2px solid #ddd;font-weight:700;cursor:pointer;user-select:none;white-space:nowrap}
+th small{display:block;font-weight:400;opacity:.85;font-size:11px}
+th .arr{margin-left:4px;font-size:9px}
+td{padding:5px;line-height:1.3;border-top:1px solid #ddd;vertical-align:top;white-space:nowrap}
+tr:nth-child(odd) td{background:#f9f9f9}tr:hover td{background:#f5f5f5}
+td.ev{text-align:center;color:#3c763d}td.ev .t{display:block;font-size:11px;color:#777}
+td.num{text-align:center;font-weight:700}
+.dim td{color:#999}
+.empty{text-align:center;padding:30px 0;color:#777}
+.note{font-size:12px;color:#777;margin:8px 0 0}
+
+@media (max-width:767px){
+  h1{font-size:26px;padding-left:0}
+  .c3,.c4,.c1,.c5,.c8{flex:0 0 100%;max-width:100%}
+  .f>label{flex:0 0 30%}
+  .c1{justify-content:flex-end}
+  .main{display:block}
+  .side{max-width:none;min-width:0}
+  .view{padding:12px}
+  .nav a{padding:12px 10px}
+}
+/* ---------- new stack: hometown-uis clients app (falcon tokens, Payout Reports page) ---------- */
+.seg[data-c="stack"]{--seg:#FF9E5E}.seg[data-c="data"]{--seg:#D9D2C8}
+.ns-note{font-size:14px;color:#6D6E71;margin:-4px 0 12px}
+.ns-pop .sep{padding:8px 14px 2px;font-size:12px;font-weight:600;text-transform:uppercase;color:#6D6E71}
+.ns-psearch{position:relative;margin:4px 10px 6px}.ns-psearch input{width:100%;padding:6px 10px 6px 32px;border:1px solid #BCBEC0;border-radius:4px;font:inherit;font-size:14px}
+.ns-psearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#6D6E71}
+.ns{background:#F7F7F7;min-height:100vh;font-family:Exo,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#2D2A26;font-size:16px;line-height:1.5}
+.ns *{box-sizing:border-box}
+.ns-nav{background:#2D2A26;color:#fff;font-family:verdana,ui-sans-serif,sans-serif}
+.ns-nav-in{max-width:1280px;margin:0 auto;padding:0 64px;display:flex;align-items:center;justify-content:space-between;height:48px;font-size:16px}
+.ns-nav ul{display:flex;list-style:none;margin:0;padding:0;gap:26px}
+.ns-nav a{color:#9d9d9d;text-decoration:none;white-space:nowrap}.ns-nav a:hover{color:#fff}.ns-nav a.on{color:#fff}
+.ns-nav .burger{display:none;color:#fff;font-size:22px;background:none;border:0}
+.ns-c{max-width:1280px;margin:0 auto;padding:32px 64px 48px}
+.ns-title{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ns h1{font-weight:600;font-size:30px;line-height:36px;margin:0}
+.ns-fresh{font-size:14px;color:#6D6E71}
+.ns-filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:32px}
+.ns-fl{display:flex;align-items:center;gap:10px}
+.ns-fl>span{color:#6b7280;flex-shrink:0}
+.ns-dd{position:relative}
+.ns-ddb{min-width:240px;max-width:340px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#fff;border:1px solid #BCBEC0;border-radius:4px;font:inherit;font-size:16px;color:#2D2A26;cursor:pointer;text-align:left}
+.ns-ddb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-ddb:hover{background:#F1F2F2}
+.ns-pop{position:absolute;top:calc(100% + 4px);left:0;z-index:50;min-width:100%;width:max-content;max-width:380px;background:#fff;border:1px solid #BCBEC0;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px 0;max-height:320px;overflow:auto}
+.ns-pop label{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:15px;cursor:pointer}
+.ns-pop label:hover{background:#F1F2F2}
+.ns input[type=checkbox]{width:18px;height:18px;accent-color:#005CB9;margin:0}
+.ns-chk{display:inline-flex;align-items:center;gap:10px;font-size:16px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit}
+.ns-box{width:18px;height:18px;border:1px solid #6D6E71;border-radius:3px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.ns-chk[aria-checked="true"] .ns-box{background:#005CB9;border-color:#005CB9}
+.ns-search{position:relative;flex:1;min-width:260px;max-width:420px}
+.ns-search input{width:100%;padding:8px 12px 8px 36px;border:1px solid #BCBEC0;border-radius:4px;font:inherit;font-size:16px;background:#fff}
+.ns-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6D6E71}
+.ns-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ns-pill{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:999px;background:#F1FAFE;border:1px solid #C7EAFB;color:#00488E;font-size:14px;cursor:pointer;font-family:inherit}
+.ns-pill b{font-weight:600}.ns-pill i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#C7EAFB}
+.ns-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+.ns-card{background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(45,42,38,.1);padding:16px}
+.ns-card .k{font-size:16px;font-weight:600;text-transform:uppercase;color:#6D6E71}
+.ns-card .v{font-size:24px;font-weight:600;line-height:32px;margin-top:4px}
+.ns-card .v.ok{color:#008256}
+.ns-card .s{font-size:14px;color:#6D6E71;margin-top:4px}
+.ns-tabsrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 16px}
+.ns-tabs{display:inline-flex;gap:8px;background:#d1d5db;border-radius:8px;padding:3px}
+.ns-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:6px;padding:4px 12px;font:inherit;font-size:14px;font-weight:500;color:#374151;cursor:pointer}
+.ns-tabs button[aria-selected="true"]{background:#fff;color:#2D2A26;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ns-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:4px;font:inherit;font-size:16px;line-height:24px;cursor:pointer;background:#fff;color:#2D2A26;border:1px solid #BCBEC0}
+.ns-btn:hover{background:#F1F2F2}.ns-btn[disabled]{background:#F7F8F9;border-color:#E5E8EC;color:#979797;cursor:not-allowed}
+.ns-tbl{background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(45,42,38,.1);overflow:hidden}
+.ns-tw{overflow-x:auto}
+.ns table{width:100%;border-collapse:collapse;font-size:15px;table-layout:auto}
+.ns th{font-weight:700;padding:8px 12px;text-align:left;border-bottom:1px solid #BCBEC0;background:#fff;color:#2D2A26;white-space:nowrap;cursor:pointer;user-select:none;vertical-align:bottom}
+.ns th small{display:block;font-weight:400;color:#6D6E71;font-size:12px}
+.ns th .arr{padding-left:8px;color:#005CB9;font-size:11px}
+.ns td{padding:12px;white-space:nowrap;border:0;background:transparent;color:#2D2A26}
+.ns tbody tr:nth-child(odd) td{background:#F1F2F2}.ns tbody tr:hover td{background:#E5E9EC}
+.ns td.c{text-align:center}.ns td.num{text-align:center;font-weight:600}
+.ns td.evok{text-align:center;color:#008256;font-weight:700}.ns td.evok .t{display:block;font-weight:400;font-size:12px;color:#6D6E71}
+.ns-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #E5E8EC;font-size:14px;color:#6D6E71;flex-wrap:wrap}
+.ns-foot .b{display:flex;gap:8px}
+.ns-empty{padding:48px 0;text-align:center;color:#6b7280}
+.ns-ddb:disabled{opacity:.55;cursor:not-allowed;background:#F1F2F2}
+.ns-chk:disabled,.ns-search input:disabled{opacity:.55;cursor:not-allowed}
+.req{color:#d0021b;margin-left:2px}
+.c12{flex:0 0 100%;max-width:100%}
+.modebar{display:flex;align-items:center;gap:10px;padding:0 15px 10px}.modebar label{font-weight:700;margin:0}
+.modebar .bg button{font-size:13px;padding:5px 14px}
+.seg[data-c="mode"]{--seg:#7FD8BE}
+a.golink,button.golink{color:#005CB9;background:none;border:0;padding:0;font:inherit;cursor:pointer;white-space:nowrap}a.golink:hover,button.golink:hover{text-decoration:underline}
+.ns-mode{flex-basis:100%;display:flex;align-items:center;gap:12px}.ns-mode>span{font-weight:600}
+.qp .qg b{font-size:13px}
+.start{text-align:center;padding:36px 16px 28px;border:1px dashed #BCBEC0;border-radius:6px;background:#fafafa;margin-top:6px}
+.start h3{margin:0 0 6px;font-size:20px;color:#2D2A26}.start p{margin:0 auto 18px;color:#6D6E71;max-width:560px}
+.qp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;text-align:left;max-width:980px;margin:0 auto}
+.qp button{border:1px solid #BCBEC0;background:#fff;border-radius:6px;padding:10px 12px;font:inherit;cursor:pointer;color:#2D2A26}
+.qp button:hover{border-color:#005CB9;box-shadow:0 0 0 1px #005CB9}
+.qp b{display:block;font-size:14px}.qp span{display:block;font-size:12px;color:#6D6E71;margin-top:3px}
+.qp button.exp{background:#f6f6f6}.qp button.exp b{color:#6D6E71}
+.ns .start{background:#fff;border-radius:12px;border:1px dashed #BCBEC0;margin-top:0}
+@media (max-width:1023px){
+  .ns-nav-in{padding:0 16px}.ns-nav ul.l,.ns-nav ul.r{display:none}.ns-nav .burger{display:block}
+  .ns-c{padding:24px 16px 40px}
+  .ns-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .ns h1{font-size:26px}
+  .ns-fl{width:100%}.ns-dd,.ns-ddb{width:100%;max-width:none;min-width:0}.ns-fl>span{width:62px}
+  .ns-search{min-width:0;max-width:none;width:100%;flex:1 1 100%}
+  .ns-card .k{font-size:13px}.ns-card .v{font-size:22px}
+  .ns-tabsrow .ns-btn{padding:4px 12px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div class="demo-inner">
+    <div class="demo-title">Box Office: Pass Usage report (mockup)<small id="screen_note"></small><small class="legend">Each toggle group has its own color. &#10003; = a view you've already opened.</small></div>
+    <div class="seg" data-c="when" role="group" aria-label="Version"><span>Version</span><button data-when="today">Today</button><button data-when="future">Future</button></div>
+    <div class="seg" data-c="stack" role="group" aria-label="Style" id="seg_stack"><span>Style</span><button data-stack="old">Old stack</button><button data-stack="new">New stack</button></div>
+    <div class="seg" data-c="mode" role="group" aria-label="Start with" id="seg_mode"><span>Start with</span><button data-mode="pass">Pass</button><button data-mode="game">Event</button></div>
+    <div class="seg" data-c="screen" role="group" aria-label="Report view" id="seg_screen"></div>
+    <div class="seg" data-c="data" role="group" aria-label="Data"><span>Data</span><button data-data="small">Small (1 pass)</button><button data-data="busy">Busy box office</button></div>
+    <div class="seg" data-c="device" role="group" aria-label="Device"><span>Device</span><button data-device="desktop">Desktop</button><button data-device="mobile">Mobile</button></div>
+    <button type="button" class="seg-btn" id="demo_reset" title="Back to the start: Future, old stack, busy box office, by pass holder, default filters, no ✓ marks">Reset demo</button>
+  </div>
+</div>
+
+<div id="page">
+  <nav class="nav"><div class="nav-in">
+    <ul>
+      <li><a href="#">Dashboard</a></li>
+      <li><a href="#">District <span class="caret"></span></a></li>
+      <li><a href="#">Events <span class="caret"></span></a></li>
+      <li><a href="#" class="active">Reports <span class="caret"></span></a></li>
+      <li><a href="#">Websites</a></li>
+      <li><a href="#">Fundraising</a></li>
+    </ul>
+    <ul>
+      <li><a href="#" aria-label="Help Center">?</a></li>
+      <li><a href="#">Settings <span class="caret"></span></a></li>
+      <li><a href="#">Log out</a></li>
+    </ul>
+  </div></nav>
+  <div class="wrap">
+    <h1 id="heading"></h1>
+    <div class="filters" id="filters"></div>
+    <div class="main">
+      <div class="side"><div class="panel"><h4>Core Reports</h4><ul id="side"></ul></div></div>
+      <div class="view" id="view"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page2" class="ns hidden">
+  <header class="ns-nav"><div class="ns-nav-in">
+    <button class="burger" aria-label="Menu">&#9776;</button>
+    <ul class="l"><li><a href="#">Dashboard</a></li><li><a href="#">District &#9662;</a></li><li><a href="#">Events &#9662;</a></li><li><a href="#" class="on">Reports &#9662;</a></li><li><a href="#">Websites</a></li><li><a href="#">Fundraising</a></li><li><a href="#">My Hometown</a></li></ul>
+    <ul class="r"><li><a href="#">Settings &#9662;</a></li><li><a href="#">Log out</a></li></ul>
+  </div></header>
+  <main class="ns-c">
+    <div class="ns-title"><h1>Pass Usage</h1><span class="ns-fresh">Scans as of 12/07/2026 1:55 PM CST</span></div>
+    <div id="ns_filters"></div>
+    <div id="ns_view"></div>
+  </main>
+</div>
+
+<div id="phone_view" class="hidden"><div class="phone"><iframe id="phone_frame" title="Reporting Center on a phone, 375 by 740"></iframe></div><p class="phone-cap">Phone-size viewport, 375 x 740.</p></div>
+
+<script>
+const PAGE_SRC = '<!doctype html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN = n => n.toLocaleString('en-US');
+
+/* ---------- sample data: Birmingham High School Hamsters (fake) ---------- */
+let seed = 20261207;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const FIRST = ['Ava','Liam','Mia','Noah','Zoe','Eli','Nora','Jayden','Aaliyah','Caleb','Imani','Mason','Kennedy','Isaiah','Harper','Jalen','Layla','Micah','Brooklyn','Xavier','Taylor','Jordan','Destiny','Malik','Sofia','Cameron','Amara','Josiah','Riley','Trinity','Bryce','Naomi','Darius','Kayla','Elijah','Asia','Marcus','Gabrielle','Tristan','Jada','Grace','Owen','Chloe','Levi','Ruby','Wyatt','Hazel','Ezra','Lucy','Silas'];
+const LAST = ['Adams','Baker','Bell','Brooks','Carter','Coleman','Davis','Ellis','Foster','Gaines','Griffin','Harris','Hayes','Hill','Jackson','James','Jenkins','King','Lewis','Martin','Mitchell','Moore','Morgan','Nelson','Owens','Parker','Perry','Price','Reed','Robinson','Ross','Scott','Simmons','Turner','Walker','Ward','Washington','White','Williams','Young','Bishop','Cole','Dixon','Fields','Grant','Hughes','Lane','Marsh','Pope','Shaw'];
+const GATE_USERS = ['gameday.scanning','gameday.scanning','gameday.scanning','coach.reed','bhs.gate2'];
+let TEAMS, EVENTS, PASSES, HOLDERS, EVENT_TICKETS, TODAY_EV, used;
+function ticketNo(){ return String(Math.floor(100000000000 + rnd()*899999999999)); }
+function pick(a){ return a[Math.floor(rnd()*a.length)]; }
+function scanTime(ev){
+  const [h,mm] = ev.time.split(/[: ]/); let base = (parseInt(h)%12 + 12)*60 + parseInt(mm);
+  let m = base - 75 + Math.floor(rnd()*95); const H = Math.floor(m/60), M = m%60;
+  return `${((H+11)%12)+1}:${String(M).padStart(2,'0')} ${H>=12?'PM':'AM'}`;
+}
+function person(domain){
+  let f, l, k; do { f = pick(FIRST); l = pick(LAST); k = f+l+Math.floor(rnd()*4); } while (used.has(k)); used.add(k);
+  return {first:f, last:l, email:`${f}.${l}${k.slice(-1)==='0'?'':k.slice(-1)}@${domain||'students.bhs.example'}`.toLowerCase()};
+}
+const dnum = d => { const [m,dd,y] = d.split('/'); return +(y+m+dd); };
+const NOW = 20261207;
+function buildData(mode){
+  seed = mode==='busy' ? 4242 : 20261207; used = new Set(); HOLDERS = []; EVENT_TICKETS = [];
+  if (mode==='small'){
+    TEAMS = {fb:'Football', bbb:'Boys Basketball', gbb:'Girls Basketball'};
+    EVENTS = [
+      {id:1276, name:'Hamsters Football vs Riverside Rams (Homecoming)', short:'FB Riverside (HC)', team:'fb',  date:'10/16/2026', time:'7:00 PM', p:.78},
+      {id:1277, name:'Hamsters Football vs Oak Hill Owls',               short:'FB Oak Hill',      team:'fb',  date:'11/13/2026', time:'7:00 PM', p:.30},
+      {id:1336, name:'Boys Basketball vs Lakeview Lions (Hamster Bash)', short:'BBB Lakeview',     team:'bbb', date:'11/14/2026', time:'6:00 PM', p:.09},
+      {id:1329, name:'Girls Basketball vs Pine Ridge Panthers',          short:'GBB Pine Ridge',   team:'gbb', date:'11/19/2026', time:'5:30 PM', p:.07},
+      {id:1337, name:'Boys Basketball vs Cedar Falls Cougars',           short:'BBB Cedar Falls',  team:'bbb', date:'11/20/2026', time:'7:00 PM', p:.05},
+    ];
+    PASSES = [
+      {id:'p27', name:'2026-27 BHS Student Passes', level:'Athletics: Student Pass', current:true, teams:['fb','bbb','gbb'], eventId:1316, start:'08/01/2026 12:01 AM CDT'},
+      {id:'p26', name:'2025-26 BHS Student Passes', level:'Athletics: Student Pass', current:false, teams:['fb','bbb','gbb'], eventId:1247, start:'08/01/2025 12:01 AM CDT'},
+    ];
+    for (let i=0;i<720;i++){
+      const pp = person(); const eng = Math.pow(rnd(), 1.2) * 1.25; const scans = {};
+      EVENTS.forEach(ev => { if (rnd() < Math.min(.97, ev.p * eng * (i<3 ? 12 : i<10 ? 3.5 : 1))) scans[ev.id] = {time:scanTime(ev), user:pick(GATE_USERS)}; });
+      if (i<3) EVENTS.forEach(ev => { if (!scans[ev.id]) scans[ev.id] = {time:scanTime(ev), user:pick(GATE_USERS)}; });
+      HOLDERS.push({...pp, ticket:ticketNo(), pass:'p27', order:58000+i, scans});
+    }
+    for (let i=0;i<780;i++){ const pp = person(); HOLDERS.push({...pp, ticket:ticketNo(), pass:'p26', order:41000+i, scans:{}}); }
+    TODAY_EV = EVENTS[2];
+  } else {
+    TEAMS = {fb:'Football', vb:'Volleyball', bbb:'Boys Basketball', gbb:'Girls Basketball', wr:'Wrestling', bsoc:'Boys Soccer', gsoc:'Girls Soccer', base:'Baseball', soft:'Softball'};
+    const OPP = ['Riverside Rams','Oak Hill Owls','Lakeview Lions','Pine Ridge Panthers','Cedar Falls Cougars','Maple Grove Mustangs','Stone Creek Stallions','Fairview Falcons','Brookside Bears','Westfield Wolves','Harbor City Hawks','Elm Park Eagles','North Valley Vikings','Granite Hills Giants','Sunset Bay Sharks','Clearwater Comets'];
+    const SCHED = [
+      ['fb', 'Hamsters Football', 'FB', '7:00 PM', ['08/28','09/11','09/25','10/09','10/16','10/30'], 1.0],
+      ['vb', 'Volleyball', 'VB', '6:00 PM', ['08/25','09/01','09/10','09/17','09/29','10/06','10/15'], .55],
+      ['gbb','Girls Basketball', 'GBB', '5:30 PM', ['11/17','11/21','11/24','12/01','12/04','12/11','12/18'], .6],
+      ['bbb','Boys Basketball', 'BBB', '7:00 PM', ['11/17','11/21','11/24','12/01','12/04','12/11','12/18'], .8],
+      ['wr', 'Wrestling', 'WR', '6:00 PM', ['11/19','12/03','12/17'], .45],
+    ];
+    EVENTS = []; let id = 2101;
+    SCHED.forEach(([team, full, ab, time, dates, pop]) => dates.forEach((d, i) => {
+      const opp = OPP[(i*5 + team.length*3) % OPP.length]; const hc = team==='fb' && d==='10/16';
+      const tag = hc ? ' (Homecoming)' : (team==='bbb' && d==='12/04') ? ' (Hamster Bash)' : (team==='vb' && d==='10/06') ? ' (Dig Pink)' : '';
+      const date = d + '/2026';
+      EVENTS.push({id:id++, name:`${full} vs ${opp}${tag}`, short:`${ab} ${opp.split(' ')[0]}${hc?' (HC)':''}`, team, date, time, p: pop*(hc?1.4:1)*(tag&&!hc?1.2:1), upcoming: dnum(date) > NOW});
+    }));
+    EVENTS.sort((a,b) => dnum(a.date)-dnum(b.date) || a.time.localeCompare(b.time));
+    const ALL = Object.keys(TEAMS);
+    const PDEF = [
+      ['stu', '2026-27 Student All-Sport Pass', 'Athletics: Student Pass', ALL, 900, {fb:.5, vb:.1, bbb:.2, gbb:.09, wr:.04}, 'students.bhs.example'],
+      ['adu', '2026-27 Adult All-Sport Pass', 'Adult All-Sport Pass', ALL, 260, {fb:.55, vb:.25, bbb:.35, gbb:.25, wr:.12}, 'example.com'],
+      ['fam', '2026-27 Family All-Sport Pass', 'Family All-Sport Pass', ALL, 140, {fb:.5, vb:.2, bbb:.3, gbb:.25, wr:.1}, 'example.com'],
+      ['sen', '2026-27 Senior Citizen Pass', 'Senior Citizen Pass (65+)', ALL, 90, {fb:.4, vb:.15, bbb:.3, gbb:.2, wr:.05}, 'example.com'],
+      ['stf', '2026-27 Staff Pass', 'Staff Pass', ALL, 110, {fb:.25, vb:.15, bbb:.2, gbb:.15, wr:.1}, 'bhs.example'],
+      ['fbs', '2026 Football Season Pass', 'Football Season Pass', ['fb'], 320, {fb:.75}, 'example.com'],
+      ['bbs', '2026-27 Basketball Season Pass', 'Basketball Season Pass', ['bbb','gbb'], 180, {bbb:.7, gbb:.5}, 'example.com'],
+      ['vbs', '2026 Volleyball Season Pass', 'Volleyball Season Pass', ['vb'], 75, {vb:.7}, 'example.com'],
+      ['old', '2025-26 Student All-Sport Pass', 'Athletics: Student Pass', ALL, 850, {}, 'students.bhs.example'],
+    ];
+    PASSES = PDEF.map(([pid, name, level, teams], i) => ({id:pid, name, level, teams, current: pid!=='old', eventId: pid==='old' ? 1904 : 2001+i, start: pid==='old' ? '08/01/2025 12:01 AM CDT' : '08/01/2026 12:01 AM CDT'}));
+    let ord = 70000; let superfans = 0;
+    PDEF.forEach(([pid, , , teams, n, w, domain]) => { for (let i=0;i<n;i++){
+      const pp = person(domain); const eng = Math.pow(rnd(), 1.1) * 1.3; const scans = {};
+      const sf = pid==='stu' && superfans < 4 && i%97===5; if (sf) superfans++;
+      EVENTS.forEach(ev => { if (ev.upcoming || !teams.includes(ev.team) || !w[ev.team]) return;
+        if (sf || rnd() < Math.min(.97, w[ev.team] * (ev.p/ (ev.team==='fb'?1:ev.team==='bbb'?.8:ev.team==='gbb'?.6:ev.team==='vb'?.55:.45)) * eng)) scans[ev.id] = {time:scanTime(ev), user:pick(GATE_USERS)}; });
+      HOLDERS.push({...pp, ticket:ticketNo(), pass:pid, order:ord++, scans});
+    }});
+    TODAY_EV = EVENTS.find(e => e.team==='bbb' && e.date==='12/04/2026');
+  }
+  for (let i=0;i<(mode==='busy'?320:180);i++){ const pp = person('example.com'); EVENT_TICKETS.push({...pp, ticket:ticketNo(), order:61000+i, level:pick(['General Admission','General Admission','Reserved Seating (Season)','Staff']), scanned: rnd()<.55 ? scanTime(TODAY_EV) : ''}); }
+}
+
+/* ---------- state ---------- */
+const CFG = window.FRAME_CFG || null;
+buildData((CFG && CFG.data) || 'busy');
+const DEFAULTS = (data) => ({version:'future', view:'holder', device:'desktop', data: data || 'busy', mode:'pass', game:null, gpasses:[], passes:[], teams:[], events:[], unused:false, q:'', sort:{key:'count',dir:-1}, page:1, open:null, stack:'old'});
+let S = Object.assign(DEFAULTS(), CFG || {});
+if (CFG) document.documentElement.classList.add('in-frame');
+const PER = 50;
+
+/* ---------- filter helpers ---------- */
+// Pass is picked first (one at a time). Its teams and events load from the pass; expired passes have no events in this date range.
+function passEvents(p){ return p && p.current ? EVENTS.filter(e=>p.teams.includes(e.team)) : []; }
+function passTeams(p){ const evs = passEvents(p); return Object.keys(TEAMS).filter(t => evs.some(e=>e.team===t)); }
+const curPass = () => passOf(S.passes[0]);
+function pickPass(id){ const p = passOf(id); S.passes = [id]; S.teams = passTeams(p); S.events = passEvents(p).map(e=>e.id); S.open = null; S.page = 1; S.q = ''; render(); }
+function clearPass(){ S.passes = []; S.teams = []; S.events = []; S.q = ''; S.page = 1; render(); }
+// Game first: pick one game, then see which passes got people in.
+const VIEWS = {pass:[['holder','By pass holder','&#128100;'],['scan','By scan','&#9776;'],['game','By event','&#128197;']], game:[['gpass','By pass','&#127915;'],['gholder','By pass holder','&#128100;']]};
+const SORTS = {holder:{key:'count',dir:-1}, scan:{key:'estart',dir:1}, game:{key:'estart',dir:1}, gpass:{key:'gused',dir:-1}, gholder:{key:'scanin',dir:1}};
+const gameEv = () => EVENTS.find(e=>e.id===S.game);
+const evById = id => EVENTS.find(e=>e.id===id);
+function passesFor(ev){ return ev ? PASSES.filter(p=>p.current && p.teams.includes(ev.team)) : []; }
+function pickGame(id){ S.game = id; S.gpasses = passesFor(evById(id)).map(p=>p.id); S.open = null; S.page = 1; S.q = ''; render(); }
+function clearGame(){ S.game = null; S.gpasses = []; S.q = ''; S.page = 1; render(); }
+function setMode(m){ if (S.mode===m) return; S.mode = m; S.view = VIEWS[m][0][0]; S.sort = {...SORTS[S.view]}; S.open = null; S.page = 1; S.q = ''; render(); window.scrollTo(0,0); }
+function gameScans(e){ return HOLDERS.filter(h=>S.passes.includes(h.pass) && h.scans[e.id]).length; }
+function popList(kind){
+  if (kind==='pass'){ const row = p => ({id:p.id, name:`${p.name} (${passEvents(p).length} events)`, on:S.passes.includes(p.id)});
+    return [{sep:true, name:'Current'}].concat(PASSES.filter(p=>p.current).map(row), PASSES.some(p=>!p.current) ? [{sep:true, name:'Expired'}] : [], PASSES.filter(p=>!p.current).map(row)); }
+  if (kind==='game'){ const out = [];
+    Object.keys(TEAMS).forEach(t => { const evs = EVENTS.filter(e=>e.team===t); if (!evs.length) return;
+      out.push({sep:true, name:TEAMS[t]}); evs.forEach(e => out.push({id:e.id, name:`${e.name} (${e.date})${e.upcoming?' upcoming':''}`, on:S.game===e.id})); });
+    return out; }
+  if (kind==='gpass') return passesFor(gameEv()).map(p=>({id:p.id, name:p.name, on:S.gpasses.includes(p.id)}));
+  if (kind==='team'){ const ok = passTeams(curPass()); return Object.entries(TEAMS).filter(([id])=>ok.includes(id)).map(([id,name])=>({id, name, on:S.teams.includes(id)})); }
+  if (kind==='event'){ const out = [];
+    Object.keys(TEAMS).filter(t=>S.teams.includes(t)).forEach(t => { const evs = EVENTS.filter(e=>e.team===t); if (!evs.length) return;
+      out.push({sep:true, name:TEAMS[t]}); evs.forEach(e => out.push({id:e.id, name:`${e.name} (${e.date})${e.upcoming?' upcoming':''}`, on:S.events.includes(e.id)})); });
+    return out; }
+  return [];
+}
+function ddText(kind){
+  const pl = {pass:'passes', team:'teams', event:'events', game:'games', gpass:'passes'}[kind];
+  if (kind==='game'){ const e = gameEv(); return e ? `${e.name} (${e.date})` : 'Pick an event...'; }
+  if (kind==='gpass' && !S.game) return 'Pick an event first';
+  if (kind==='gpass'){ const l = popList(kind), on = l.filter(x=>x.on); return !on.length ? 'Select passes...' : on.length===l.length && l.length>1 ? `All passes that get in (${l.length})` : on.length===1 ? on[0].name : `${on.length} passes selected`; }
+  if (kind==='pass') return S.passes.length ? passName(S.passes[0]) : 'Pick a pass...';
+  if (!S.passes.length) return 'Pick a pass first';
+  const l = popList(kind).filter(x=>!x.sep), on = l.filter(x=>x.on);
+  if (!l.length) return `No ${pl} in this date range`;
+  if (!on.length) return `Select ${pl}...`;
+  if (on.length===l.length && l.length>1) return `All ${pl} (${l.length})`;
+  if (kind==='pass' && on.length>1 && on.length===PASSES.filter(p=>p.current).length && on.every(x=>PASSES.find(p=>p.id===x.id).current)) return `All current passes (${on.length})`;
+  return on.length===1 ? on[0].name : `${on.length} ${pl} selected`;
+}
+function popItems(kind){
+  return popList(kind).map(x => x.sep ? `<div class="sep">--- ${esc(x.name)} ---</div>` : `<label><input type="${kind==='pass'||kind==='game'?'radio':'checkbox'}" ${kind==='pass'||kind==='game'?`name="${kind}pick"`:''} data-pick="${kind}" value="${x.id}" ${x.on?'checked':''}> ${esc(x.name)}</label>`).join('');
+}
+const ROLLUP_AT = 10; // more events than this: one column per team instead of per event
+const rollup = () => activeEvents().length > ROLLUP_AT;
+function teamsInView(){ const evs = activeEvents(); return Object.keys(TEAMS).filter(t => evs.some(e=>e.team===t)).map(t => ({t, n: evs.filter(e=>e.team===t).length, up: evs.filter(e=>e.team===t && e.upcoming).length})); }
+function toggleIn(arr, id){ const i = arr.indexOf(id); i<0 ? arr.push(id) : arr.splice(i,1); }
+function activeEvents(){ return EVENTS.filter(e=>S.teams.includes(e.team) && S.events.includes(e.id)); }
+function passOf(id){ return PASSES.find(p=>p.id===id); }
+
+/* ---------- report data ---------- */
+function holderRows(){
+  const evs = activeEvents(); const q = S.q.trim().toLowerCase();
+  return HOLDERS.filter(h => S.passes.includes(h.pass)).map(h => {
+    const hit = evs.filter(e => h.scans[e.id]);
+    return {h, count:hit.length, last: hit.length ? hit[hit.length-1] : null};
+  }).filter(r => (S.unused || r.count>0) && (!q || `${r.h.first} ${r.h.last} ${r.h.email} ${r.h.ticket}`.toLowerCase().includes(q)));
+}
+function scanRows(){
+  const evs = activeEvents(); const q = S.q.trim().toLowerCase(); const out = [];
+  evs.forEach(e => HOLDERS.forEach(h => { if (S.passes.includes(h.pass) && h.scans[e.id]) out.push({e, h, s:h.scans[e.id]}); }));
+  return out.filter(r => !q || `${r.h.first} ${r.h.last} ${r.h.email} ${r.h.ticket}`.toLowerCase().includes(q));
+}
+function gameHolderRows(){
+  const ev = gameEv(); if (!ev) return []; const q = S.q.trim().toLowerCase();
+  return HOLDERS.filter(h => S.gpasses.includes(h.pass)).map(h => ({h, s:h.scans[ev.id]}))
+    .filter(r => (S.unused || r.s) && (!q || `${r.h.first} ${r.h.last} ${r.h.email} ${r.h.ticket}`.toLowerCase().includes(q)));
+}
+function gamePassStats(){
+  const ev = gameEv(); if (!ev) return [];
+  return passesFor(ev).filter(p=>S.gpasses.includes(p.id)).map(p => { const hs = HOLDERS.filter(h=>h.pass===p.id); const u = hs.filter(h=>h.scans[ev.id]).length;
+    return {p, held:hs.length, used:u}; });
+}
+function passName(id){ return PASSES.find(p=>p.id===id).name; }
+function pillData(){ // [label, value, kind, id]; groups collapse to one pill so a busy box office stays readable
+  if (S.mode==='game'){ const out = []; const ev = gameEv(); if (!ev) return out;
+    out.push(['Event', `${ev.short} ${ev.date.slice(0,5)}`, 'game', ev.id]); const all = passesFor(ev);
+    if (S.gpasses.length < all.length){ if (S.gpasses.length > 3) out.push(['Passes', `${S.gpasses.length} of ${all.length}`, 'gpasses', '']); else S.gpasses.forEach(p => out.push(['Pass', passName(p), 'gpass', p])); }
+    return out; }
+  const out = []; if (!S.passes.length) return out;
+  out.push(['Pass', passName(S.passes[0]), 'pass', S.passes[0]]);
+  const evs = activeEvents(), all = passEvents(curPass()).length;
+  if (evs.length < all){ if (evs.length > 4) out.push(['Events', `${evs.length} of ${all}`, 'events', '']); else evs.forEach(e => out.push(['Event', e.short, 'event', e.id])); }
+  return out;
+}
+
+function columns(){
+  if (S.version==='today') return [
+    ['eid','Event ID'],['ename','Event Name'],['estart','Event Start Date'],['ticket','Ticket/Reserv#'],['first','First Name'],['last','Last Name'],['email','E-mail'],
+    ['type','Ticket Type'],['order','Order #'],['level','Ticket Level Name'],['scanin','Scanned in Time'],['scanout','Scanned Out Time'],['user','Scanned in User'],['xfer','Transferred']];
+  if (S.view==='game') return [['ename','Event'],['estart','Date'],['team','Team'],['gscan','Pass holders scanned in'],['gpct','% of passes'],['gstatus','Status'],['gopen','']];
+  if (S.view==='gpass') return [['pass','Pass'],['level','Ticket Level Name'],['gheld','Passes sold'],['gused','Scanned in'],['gpct','% used'],['gopen','']];
+  if (S.view==='gholder') return [['first','First Name'],['last','Last Name'],['email','E-mail'],['ticket','Ticket/Reserv#'],['pass','Pass'],['scanin','Scanned in Time'],['user','Scanned in User']];
+  const passCol = S.passes.length>1 ? [['pass','Pass']] : []; // one pass picked: its name is already in the filter
+  if (S.view==='holder') return [['first','First Name'],['last','Last Name'],['email','E-mail'],['ticket','Ticket/Reserv#']].concat(passCol, [['count','Events Scanned']])
+      .concat(rollup() ? teamsInView().map(x=>['tm'+x.t, TEAMS[x.t], `${x.n} event${x.n===1?'':'s'}${x.up?`, ${x.up} upcoming`:''}`]) : activeEvents().map(e=>['ev'+e.id, e.short, e.date])).concat([['lastscan','Last Scanned']]);
+  return [['eid','Event ID'],['ename','Event Name'],['estart','Event Start Date'],['first','First Name'],['last','Last Name'],['email','E-mail'],['ticket','Ticket/Reserv#']].concat(passCol, [['scanin','Scanned in Time'],['user','Scanned in User']]);
+}
+function tableRows(){
+  if (S.version==='today'){
+    const ev = TODAY_EV; const rows = [];
+    EVENT_TICKETS.forEach(t => rows.push({eid:ev.id, ename:ev.name, estart:`${ev.date} ${ev.time} CST`, ticket:t.ticket, first:t.first, last:t.last, email:t.email, type:'Single Ticket Level', order:t.order, level:t.level, scanin:t.scanned?`${ev.date} ${t.scanned} CST`:'', scanout:'', user:t.scanned?'gameday.scanning':'', xfer:'No', _dim:!t.scanned}));
+    HOLDERS.forEach(h => { const s = h.scans[ev.id]; const p = passOf(h.pass); if (!p.teams.includes(ev.team)) return;
+      rows.push({eid:p.eventId, ename:p.name, estart:p.start, ticket:h.ticket, first:h.first, last:h.last, email:h.email, type:'Multi Sport Pass', order:h.order, level:p.level, scanin:s?`${ev.date} ${s.time} CST`:'', scanout:'', user:s?s.user:'', xfer:'No', _dim:!s}); });
+    return rows;
+  }
+  if (S.view==='game'){ const n = HOLDERS.filter(h=>S.passes.includes(h.pass)).length;
+    return activeEvents().map(e => { const c = gameScans(e); return {eid:e.id, ename:e.name, estart:`${e.date} ${e.time} CST`, team:TEAMS[e.team], gscan:e.upcoming?'':c, gpct:e.upcoming?'':`${n?Math.round(c/n*100):0}%`, gstatus:e.upcoming?'Upcoming':'Played', _gid:e.id, _ord:EVENTS.indexOf(e), _dim:e.upcoming}; }); }
+  if (S.view==='gpass') return gamePassStats().map(x => ({pass:x.p.name, level:x.p.level, gheld:x.held, gused:x.used, gpct:`${x.held?Math.round(x.used/x.held*100):0}%`, _pid:x.p.id, _dim:!x.used}));
+  if (S.view==='gholder'){ const ev = gameEv(); return gameHolderRows().map(r => ({first:r.h.first, last:r.h.last, email:r.h.email, ticket:r.h.ticket, pass:passName(r.h.pass), scanin:r.s?`${ev.date} ${r.s.time} CST`:'', user:r.s?r.s.user:'', _dim:!r.s})); }
+  if (S.view==='holder') return holderRows().map(r => {
+    const o = {first:r.h.first, last:r.h.last, email:r.h.email, ticket:r.h.ticket, pass:passName(r.h.pass), count:r.count, lastscan: r.last ? `${r.last.date} ${r.h.scans[r.last.id].time} CST` : '', _dim:!r.count, _last:r.last};
+    if (rollup()) teamsInView().forEach(x => { o['tm'+x.t] = activeEvents().filter(e=>e.team===x.t && r.h.scans[e.id]).length; });
+    else activeEvents().forEach(e => { o['ev'+e.id] = r.h.scans[e.id] ? r.h.scans[e.id].time : ''; });
+    return o;
+  });
+  return scanRows().map(r => ({eid:r.e.id, ename:r.e.name, estart:`${r.e.date} ${r.e.time} CST`, first:r.h.first, last:r.h.last, email:r.h.email, ticket:r.h.ticket, pass:passName(r.h.pass), scanin:`${r.e.date} ${r.s.time} CST`, user:r.s.user}));
+}
+function sorted(rows){
+  const {key, dir} = S.sort; if (!key) return rows;
+  const val = r => { if (key==='estart' && r._ord!=null) return r._ord; if (key==='gpct') return parseFloat(r.gpct) || -1; if (key==='gscan') return r.gscan==='' ? -1 : r.gscan; if (key==='lastscan') return r._last ? EVENTS.indexOf(r._last) : -1; if (key.startsWith('ev')) return r[key] ? 1 : 0; if (key.startsWith('tm')) return r[key] || 0; return r[key]; };
+  return rows.slice().sort((a,b) => { const x = val(a), y = val(b);
+    const c = (typeof x==='number' && typeof y==='number') ? x-y : String(x).localeCompare(String(y));
+    return c*dir || String(a.last||'').localeCompare(String(b.last||'')) || String(a.first||'').localeCompare(String(b.first||'')); });
+}
+
+/* ---------- pick-a-pass start state ---------- */
+function startState(){
+  if (S.mode==='game'){ const recent = EVENTS.filter(e=>!e.upcoming).slice(-6).reverse();
+    return `<div class="start"><h3>Pick an event to start</h3><p>We'll load every pass that gets into that event, then show which ones were used and who scanned in. Recent events:</p><div class="qp">${recent.map(e => { const c = HOLDERS.filter(h=>h.scans[e.id]).length;
+      return `<button type="button" class="qg" data-quickgame="${e.id}"><b>${esc(e.name)}</b><span>${e.date} · ${fmtN(c)} pass holders scanned in</span></button>`; }).join('')}</div></div>`; }
+  const p = curPass();
+  if (p && !p.current) return `<div class="start"><h3>No events for ${esc(p.name)} in these dates</h3><p>This pass was for last season. Change the Start and End dates to 2025-26 to see who used it, or pick a current pass.</p><div class="qp">${PASSES.filter(x=>x.current).map(qpBtn).join('')}</div></div>`;
+  return `<div class="start"><h3>Pick a pass to start</h3><p>We'll load every team and event that pass covers, then show who used it. You can narrow teams and events after.</p><div class="qp">${PASSES.map(qpBtn).join('')}</div></div>`;
+}
+function qpBtn(p){ const n = HOLDERS.filter(h=>h.pass===p.id).length, ev = passEvents(p).length, tm = passTeams(p).length;
+  return `<button type="button" class="${p.current?'':'exp'}" data-quickpass="${p.id}"><b>${esc(p.name)}${p.current?'':' (expired)'}</b><span>${fmtN(n)} passes · ${p.current ? `${ev} events, ${tm} team${tm===1?'':'s'}` : 'last season'}</span></button>`; }
+const needsPass = () => S.version==='future' && (S.mode==='game' ? !S.game : (!S.passes.length || !passEvents(curPass()).length));
+function emptyMsg(){ const ev = gameEv(); return S.mode==='game' && ev && ev.upcoming ? `This event is on ${ev.date}. Scans show up here once the gates open.` : 'No pass holders match these filters'; }
+
+/* ---------- render ---------- */
+function gameCell(k, r){ // shared cells for the game views; null = not a game cell
+  if (k==='gopen') return S.view==='game' ? `<td><button class="golink" data-gogame="${r._gid}">See passes used &#8250;</button></td>` : `<td><button class="golink" data-gopass="${r._pid}">Season for this pass &#8250;</button></td>`;
+  if (k==='gscan'||k==='gused'||k==='gheld') return `<td class="num">${r[k]===''?'':fmtN(r[k])}</td>`;
+  if (k==='gpct') return `<td class="num" style="font-weight:400">${r[k]}</td>`;
+  return null;
+}
+function viewTabs(ns){ return VIEWS[S.mode].map(([v,l,ic]) => ns ? `<button role="tab" data-view="${v}" aria-selected="${S.view===v}">${ic} ${l}</button>` : `<button data-view="${v}" aria-pressed="${S.view===v}">${l}</button>`).join(''); }
+function modeBar(ns){ const b = [['pass','Pass'],['game','Event']];
+  return ns ? `<div class="ns-mode"><span>Start with:</span><div class="ns-tabs" role="tablist">${b.map(([m,l])=>`<button role="tab" data-setmode="${m}" aria-selected="${S.mode===m}">${l}</button>`).join('')}</div></div>`
+            : `<div class="modebar c12"><label>Start with</label><div class="bg" role="group">${b.map(([m,l])=>`<button data-setmode="${m}" aria-pressed="${S.mode===m}">${l}</button>`).join('')}</div></div>`; }
+function sw(id, on, disabled){ return `<span style="color:#ff1919">Off</span><button type="button" class="sw" role="switch" id="${id}" aria-checked="${on}" ${disabled?'disabled':''}><span class="bg"></span><span class="knob"></span></button><span style="color:#1ab904">On</span>`; }
+function dd(kind, label, cls, disabled, fixedText){
+  const open = S.open===kind && !disabled;
+  const items = open ? popItems(kind) : '';
+  return `<div class="f ${cls}"><label>${label}</label><div class="ctl" data-pop="${kind}">
+    <button type="button" class="dd" data-open="${kind}" ${disabled?'disabled':''}>${esc(fixedText || ddText(kind))} <span class="caret"></span></button>
+    ${open ? `<div class="pop"><div class="ig" style="padding:0 6px 6px"><span class="add"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="2"/></svg></span><input class="txt psearch" placeholder="Search name or ID..."></div>${items}</div>` : ''}
+  </div></div>`;
+}
+
+/* ---------- new stack renderers ---------- */
+const isNS = () => S.version==='future' && S.stack==='new';
+const SRCH = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="2"/></svg>';
+function nsDD(kind, label, disabled){
+  const open = S.open===kind && !disabled;
+  const items = open ? `<div class="ns-psearch">${SRCH}<input class="psearch" placeholder="Search"></div>` + popItems(kind) : '';
+  return `<div class="ns-fl"><span>${label}:</span><div class="ns-dd" data-pop="${kind}"><button type="button" class="ns-ddb" data-open="${kind}" ${disabled?'disabled':''}><span>${esc(ddText(kind))}</span>&#9662;</button>${open?`<div class="ns-pop">${items}</div>`:''}</div></div>`;
+}
+function nsFilters(){
+  const noPass = S.mode==='game' ? !S.game : !S.passes.length;
+  const picks = S.mode==='game' ? nsDD('game','Event<span class="req">*</span>') + nsDD('gpass','Passes',noPass) : nsDD('pass','Pass<span class="req">*</span>') + nsDD('team','Teams',noPass) + nsDD('event','Events',noPass);
+  let h = `<div class="ns-filters">${modeBar(true)}${picks}
+    <div class="ns-fl"><span>Dates:</span><div class="ns-dd"><button type="button" class="ns-ddb" disabled style="cursor:default"><span>08/01/2026 to 12/07/2026</span>&#128197;</button></div></div>
+    <button type="button" class="ns-chk" role="checkbox" id="t_unused" aria-checked="${S.unused}" ${noPass?'disabled':''}><span class="ns-box">${S.unused?'&#10003;':''}</span>Include unused passes</button>
+    <div class="ns-search">${SRCH}<input id="q" value="${esc(S.q)}" placeholder="${noPass?(S.mode==='game'?'Pick an event first':'Pick a pass first'):'Search name, email or ticket #'}" ${noPass?'disabled':''}></div></div>`;
+  const b = pillData();
+  h += `<div class="ns-pills">${b.map(x=>`<button class="ns-pill" data-bub="${x[2]}" data-id="${x[3]}"><span><b>${x[0]}:</b> ${esc(x[1])}</span><i>&times;</i></button>`).join('')}</div>`;
+  $('ns_filters').innerHTML = h;
+}
+function nsView(){
+  if (needsPass()){ $('ns_view').innerHTML = startState(); return; }
+  const cols = columns(); const all = sorted(tableRows());
+  const pages = Math.max(1, Math.ceil(all.length/PER)); S.page = Math.min(S.page, pages);
+  const rows = all.slice((S.page-1)*PER, S.page*PER);
+  let h;
+  if (S.mode==='game'){ const ev = gameEv(), st = gamePassStats(); const held = st.reduce((a,x)=>a+x.held,0), inn = st.reduce((a,x)=>a+x.used,0);
+    const usedP = st.filter(x=>x.used); const top = st.slice().sort((a,b)=>b.used-a.used)[0];
+    h = `<div class="ns-cards">
+    <div class="ns-card"><div class="k">Pass holders in</div><div class="v ok">${fmtN(inn)}</div><div class="s">of ${fmtN(held)} passes that get in (${held?Math.round(inn/held*100):0}%)</div></div>
+    <div class="ns-card"><div class="k">Passes used</div><div class="v">${usedP.length} of ${st.length}</div><div class="s">pass types with a scan</div></div>
+    <div class="ns-card"><div class="k">Top pass</div><div class="v" style="font-size:18px;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${top&&top.used?esc(top.p.name.replace(/^20\d\d(-\d\d)? /,'')):'None yet'}</div><div class="s">${top&&top.used?`${fmtN(top.used)} scans`:'&nbsp;'}</div></div>
+    <div class="ns-card"><div class="k">Event</div><div class="v" style="font-size:18px;line-height:32px">${ev.date}</div><div class="s">${TEAMS[ev.team]}, ${ev.time}${ev.upcoming?', upcoming':''}</div></div>
+  </div>`;
+  } else {
+  const hr = holderRows(); const used = hr.filter(r=>r.count>0);
+  const totalPasses = HOLDERS.filter(x=>S.passes.includes(x.pass)).length;
+  const scans = used.reduce((a,r)=>a+r.count,0); const evs = activeEvents();
+  const top = Math.max(0, ...used.map(r=>r.count)); const topN = used.filter(r=>r.count===top).length;
+  h = `<div class="ns-cards">
+    <div class="ns-card"><div class="k">Passes used</div><div class="v ok">${fmtN(used.length)}</div><div class="s">of ${fmtN(totalPasses)} passes (${totalPasses?Math.round(used.length/totalPasses*100):0}%)</div></div>
+    <div class="ns-card"><div class="k">Scans</div><div class="v">${fmtN(scans)}</div><div class="s">${used.length?(scans/used.length).toFixed(1):0} per pass used</div></div>
+    <div class="ns-card"><div class="k">Events</div><div class="v">${evs.length}</div><div class="s">${evs.length?`${evs.filter(e=>!e.upcoming).length} played, ${evs.filter(e=>e.upcoming).length} upcoming`:'None selected'}</div></div>
+    <div class="ns-card"><div class="k">Most events</div><div class="v">${top} of ${evs.filter(e=>!e.upcoming).length}</div><div class="s">${topN} pass holder${topN===1?'':'s'}</div></div>
+  </div>`;
+  }
+  const evs = activeEvents();
+  h += `<div class="ns-tabsrow"><div class="ns-tabs" role="tablist">
+      ${viewTabs(true)}</div>
+    <button class="ns-btn" id="csv">&#8681; Export CSV</button></div>`;
+  if (rollup() && S.view==='holder') h += `<p class="ns-note">${evs.length} events picked, so scans are counted by team. Pick ${ROLLUP_AT} or fewer events to see each one.</p>`;
+  h += `<div class="ns-tbl">`;
+  if (!all.length) h += `<div class="ns-empty">${emptyMsg()}</div>`;
+  else {
+    h += `<div class="ns-tw"><table><thead><tr>${cols.map(([k,l,sub]) => `<th data-sort="${k}">${esc(l)}${S.sort.key===k?`<span class="arr">${S.sort.dir>0?'&#9650;':'&#9660;'}</span>`:''}${sub?`<small>${sub}</small>`:''}</th>`).join('')}</tr></thead><tbody>`;
+    h += rows.map(r => `<tr>${cols.map(([k]) => { const g = gameCell(k, r); if (g) return g;
+      if (k.startsWith('ev') && S.view==='holder') return r[k] ? `<td class="evok">&#10003;<span class="t">${r[k]}</span></td>` : `<td class="c"></td>`;
+      if (k==='count') return `<td class="num">${r[k]}</td>`;
+      if (k.startsWith('tm')) return `<td class="c">${r[k] || ''}</td>`;
+      return `<td>${esc(r[k])}</td>`; }).join('')}</tr>`).join('');
+    h += `</tbody></table></div>`;
+    h += `<div class="ns-foot"><span>Showing ${fmtN((S.page-1)*PER+1)} to ${fmtN(Math.min(S.page*PER, all.length))} of ${fmtN(all.length)}</span><span class="b"><button class="ns-btn" data-pg="prev" ${S.page<=1?'disabled':''}>Previous</button><button class="ns-btn" data-pg="next" ${S.page>=pages?'disabled':''}>Next</button></span></div>`;
+  }
+  h += `</div>`;
+  $('ns_view').innerHTML = h;
+}
+function renderFilters(){
+  if (isNS()) return nsFilters();
+  const today = S.version==='today', gm = !today && S.mode==='game';
+  let h = today ? '' : modeBar(false);
+  h += today ? dd('school','School','c3',true,'Birmingham High School') : gm ? dd('game','Event<span class="req">*</span>','c3') : dd('pass','Pass<span class="req">*</span>','c3');
+  h += dd('dept','Department','c4',true,'All departments');
+  h += `<div class="f c4"><label>Start</label><div class="ctl"><input class="txt" value="${today?'':'08/01/2026 12:00 AM'}" placeholder="Select start date & time"></div></div>`;
+  h += `<div class="f c1" style="padding-top:3px"><button type="button" class="btn-primary" id="apply">Apply Filters</button></div>`;
+  const noPass = gm ? !S.game : !S.passes.length;
+  if (gm){ h += dd('gpass','Passes','c3',noPass); h += dd('team','Team','c4',true, S.game ? TEAMS[gameEv().team] : 'Pick an event first'); }
+  else {
+  h += today ? dd('team','Team','c3',true,TEAMS[TODAY_EV.team]) : dd('team','Team','c3',noPass);
+  h += today ? dd('event','Event','c4',true,TODAY_EV.name) : dd('event','Event','c4',noPass);
+  }
+  h += `<div class="f c4"><label>End</label><div class="ctl"><input class="txt" value="${today?'':'12/07/2026 11:59 PM'}" placeholder="Select end date & time"></div></div>`;
+  h += `<div class="c1"></div>`;
+  if (today){
+    h += `<div class="f c3" style="display:block"><div class="tg"><label>Include Product Orders</label><div class="row">${sw('t_prod',false,true)}</div></div></div>`;
+    h += `<div class="f c3" style="display:block"><div class="tg"><label>Include Pass Holders</label><div class="row">${sw('t_pass',true,true)}</div></div></div>`;
+    h += `<div class="f c4"><label>Search Events</label><div class="ctl ig"><span class="add"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="2"/></svg></span><input class="txt" placeholder="search by event name" disabled></div></div>`;
+  } else {
+    h += dd('school','School','c3',true,'Birmingham High School');
+    h += `<div class="f c3" style="display:block"><div class="tg"><label>Include Unused Passes</label><div class="row">${sw('t_unused',S.unused,noPass)}</div></div></div>`;
+    h += `<div class="f c5"><div class="ctl ig"><span class="add"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="2"/></svg></span><input class="txt" id="q" value="${esc(S.q)}" placeholder="${!noPass?'Search by pass holder name, email address, ticket number':gm?'Pick an event first':'Pick a pass first'}" ${!noPass?'':'disabled'}></div></div>`;
+  }
+  $('filters').innerHTML = h;
+}
+function renderSide(){
+  const items = [['orders-list','Orders List'],['attendees-list','Attendee List'],['customers-list','Customers List'],['events-details','Events Details']];
+  if (S.version==='future') items.push(['pass-usage','Pass Usage']);
+  const cur = S.version==='today' ? 'attendees-list' : 'pass-usage';
+  $('side').innerHTML = items.map(([k,l]) => `<li class="${k===cur?'on':''}"><a href="#" data-side="${k}">${l}</a>${k==='pass-usage'?'<span class="lbl-new">New</span>':''}</li>`).join('');
+}
+function renderView(){
+  if (isNS()) return nsView();
+  if (needsPass()){ $('view').innerHTML = startState(); return; }
+  const cols = columns(); const all = sorted(tableRows());
+  const pages = Math.max(1, Math.ceil(all.length/PER)); S.page = Math.min(S.page, pages);
+  const rows = all.slice((S.page-1)*PER, S.page*PER);
+  let h = '';
+  if (S.version==='future' && S.mode==='game'){ const ev = gameEv(), st = gamePassStats(); const held = st.reduce((a,x)=>a+x.held,0), inn = st.reduce((a,x)=>a+x.used,0);
+    const top = st.slice().sort((a,b)=>b.used-a.used)[0];
+    h += `<div class="summary"><span><b>${fmtN(inn)}</b> pass holders scanned in</span><span>of <b>${fmtN(held)}</b> passes that get in (${held?Math.round(inn/held*100):0}%)</span><span><b>${st.filter(x=>x.used).length}</b> of ${st.length} pass types used</span>${top&&top.used?`<span>Top pass: <b>${esc(top.p.name)}</b> (${fmtN(top.used)})</span>`:''}</div>`;
+  } else if (S.version==='future'){
+    const hr = holderRows(); const used = hr.filter(r=>r.count>0);
+    const totalPasses = HOLDERS.filter(x=>S.passes.includes(x.pass)).length;
+    const scans = used.reduce((a,r)=>a+r.count,0); const evs = activeEvents();
+    const top = Math.max(0, ...used.map(r=>r.count));
+    h += `<div class="summary"><span><b>${fmtN(used.length)}</b> of ${fmtN(totalPasses)} passes used</span><span><b>${fmtN(scans)}</b> scans</span><span><b>${evs.length}</b> events${evs.some(e=>e.upcoming)?` (${evs.filter(e=>!e.upcoming).length} played)`:''}</span><span>Most events by one pass holder: <b>${top}</b> of ${evs.filter(e=>!e.upcoming).length} played</span></div>`;
+  }
+  h += `<div class="bar"><div class="pager" role="group">
+      <button class="first" data-pg="first" ${S.page<=1?'disabled':''} aria-label="First Page">&#171;</button>
+      <button data-pg="prev" ${S.page<=1?'disabled':''} aria-label="Previous Page" style="border-left:0">&#8249;</button>
+      <div class="pi">Page ${S.page} of ${pages}</div>
+      <button data-pg="next" ${S.page>=pages?'disabled':''} aria-label="Next Page">&#8250;</button>
+      <button data-pg="last" ${S.page>=pages?'disabled':''} aria-label="Last Page" style="border-left:0">&#187;</button>
+      <button class="csv" id="csv" title="Download as CSV">Export to CSV</button>
+    </div>
+    ${S.version==='future' ? `<div class="bg" role="group" aria-label="View">${viewTabs(false)}</div>` : `<span style="color:#777">${fmtN(all.length)} rows</span>`}
+  </div>`;
+  if (S.version==='future'){
+    const b = [];
+    pillData().forEach(x => b.push(x));
+    h += `<div class="bubbles">${b.map(x=>`<button class="bub" data-bub="${x[2]}" data-id="${x[3]}"><b>${x[0]}:</b> ${esc(x[1])}<i>&times;</i></button>`).join('')}</div>`;
+    if (rollup() && S.view==='holder') h += `<p class="note" style="margin:0 0 8px">${activeEvents().length} events picked, so scans are counted by team. Pick ${ROLLUP_AT} or fewer events to see a column for each event.</p>`;
+  }
+  if (!all.length) h += `<div class="empty">${S.version==='future'?emptyMsg():'No Results Found'}</div>`;
+  else {
+    h += `<div class="tw"><table><thead><tr>${cols.map(([k,l,sub]) => `<th data-sort="${k}">${esc(l)}${sub?`<small>${sub}</small>`:''}${S.sort.key===k?`<span class="arr">${S.sort.dir>0?'&#9650;':'&#9660;'}</span>`:''}</th>`).join('')}</tr></thead><tbody>`;
+    h += rows.map(r => `<tr class="${r._dim && S.version==='future'?'dim':''}">${cols.map(([k]) => { const g = S.version==='future' ? gameCell(k, r) : null; if (g) return g;
+      if (k.startsWith('ev') && S.version==='future' && S.view==='holder') return `<td class="ev">${r[k] ? `&#10003;<span class="t">${r[k]}</span>` : ''}</td>`;
+      if (k==='count') return `<td class="num">${r[k]}</td>`;
+      if (k.startsWith('tm')) return `<td class="num" style="font-weight:400">${r[k] || ''}</td>`;
+      return `<td>${esc(r[k])}</td>`; }).join('')}</tr>`).join('');
+    h += `</tbody></table></div>`;
+  }
+  if (S.version==='today') h += `<p class="note">Showing every pass linked to this event, used or not. Pass holders who scanned in: ${fmtN(tableRows().filter(r=>r.type==='Multi Sport Pass' && r.scanin).length)}.</p>`;
+  $('view').innerHTML = h;
+}
+function render(){
+  $('heading').textContent = S.version==='today' ? 'Standard Report | Attendees Season List' : 'Standard Report | Pass Usage';
+  renderFilters(); if (!isNS()) renderSide(); renderView();
+  if (!CFG) applyDemo(); else showPage();
+}
+
+/* ---------- demo bar ---------- */
+let seen = new Set();
+try { seen = new Set(JSON.parse(localStorage.getItem('pass-usage-mock-seen') || '[]')); } catch (e) {}
+function markSeen(){
+  document.querySelectorAll('.seg button[aria-pressed="true"]').forEach(b => { const k = Object.entries(b.dataset).map(([a,v])=>a+':'+v).join(); if (k) seen.add(k); });
+  try { localStorage.setItem('pass-usage-mock-seen', JSON.stringify([...seen])); } catch (e) {}
+  document.querySelectorAll('.seg button').forEach(b => { const k = Object.entries(b.dataset).map(([a,v])=>a+':'+v).join(); b.classList.toggle('seen', seen.has(k)); });
+}
+function showPage(hideAll){
+  $('page').classList.toggle('hidden', !!hideAll || isNS());
+  $('page2').classList.toggle('hidden', !!hideAll || !isNS());
+}
+function applyDemo(){
+  document.querySelectorAll('[data-when]').forEach(b => b.setAttribute('aria-pressed', b.dataset.when===S.version));
+  $('seg_screen').innerHTML = '<span>View</span>' + VIEWS[S.mode].map(([v,l]) => `<button data-screen="${v}" aria-pressed="${S.view===v}">${l}</button>`).join('');
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode===S.mode));
+  document.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed', b.dataset.device===S.device));
+  document.querySelectorAll('[data-stack]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stack===S.stack));
+  document.querySelectorAll('[data-data]').forEach(b => b.setAttribute('aria-pressed', b.dataset.data===S.data));
+  $('seg_screen').classList.toggle('hidden', S.version==='today');
+  $('seg_stack').classList.toggle('hidden', S.version==='today');
+  $('seg_mode').classList.toggle('hidden', S.version==='today');
+  $('screen_note').textContent = S.version==='future' && S.mode==='game'
+    ? 'Future, event first: pick one event; every pass that gets in loads on its own. See which passes were used (By pass) and who scanned in (By pass holder).'
+    : S.version==='today'
+    ? 'Today: Attendee List with Include Pass Holders on. One event at a time, and every linked pass is listed, used or not, including last year\'s.'
+    : S.stack==='new' ? 'Future, new stack: Pass Usage as a clients app page, built like the v2 Payout Reports page. Pick a pass first; its teams and events load, then cards, tabs and table.'
+    : 'Future, old stack: new Pass Usage report in the Reporting Center. Pick a pass first; its teams and events load on their own. Then see who used it, where, and how often. Unused passes hidden by default.';
+  markSeen();
+  const mobile = S.device==='mobile';
+  showPage(mobile);
+  $('phone_view').classList.toggle('hidden', !mobile);
+  if (mobile){
+    const cfg = Object.assign({}, S, {open:null});
+    $('phone_frame').srcdoc = PAGE_SRC.replace('<head>', `<head><script>window.FRAME_CFG=${JSON.stringify(cfg)};<\/script>`);
+  }
+}
+document.querySelectorAll('[data-when]').forEach(b => b.onclick = () => { S.version = b.dataset.when; S.page = 1; S.open = null; S.sort = S.version==='today' ? {key:'eid',dir:1} : (S.view==='holder'?{key:'count',dir:-1}:{key:'estart',dir:1}); render(); });
+$('seg_screen').onclick = e => { const b = e.target.closest('[data-screen]'); if (b) setView(b.dataset.screen); };
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('[data-data]').forEach(b => b.onclick = () => { if (S.data===b.dataset.data) return; buildData(b.dataset.data); const d = DEFAULTS(b.dataset.data);
+  Object.assign(S, {data:d.data, game:null, gpasses:[], passes:d.passes, teams:d.teams, events:d.events, q:'', page:1, open:null}); render(); });
+document.querySelectorAll('[data-stack]').forEach(b => b.onclick = () => { S.stack = b.dataset.stack; S.open = null; render(); window.scrollTo(0,0); });
+document.querySelectorAll('[data-device]').forEach(b => b.onclick = () => { S.device = b.dataset.device; applyDemo(); });
+$('demo_reset').onclick = () => { buildData('busy'); S = DEFAULTS('busy'); seen = new Set(); try { localStorage.removeItem('pass-usage-mock-seen'); } catch (e) {} render(); window.scrollTo(0,0); };
+function setView(v){ S.view = v; S.page = 1; S.sort = {...SORTS[v]}; render(); }
+
+/* ---------- page interactions ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-quickgame],[data-gogame],[data-gopass],[data-setmode],[data-quickpass],[data-open],[data-pg],[data-sort],[data-view],[data-bub],[data-side],#csv,#apply,.sw,#t_unused');
+  if (!e.target.closest('[data-pop]') && S.open){ S.open = null; renderFilters(); }
+  if (!t) return;
+  if (t.dataset.quickpass){ pickPass(t.dataset.quickpass); return; }
+  if (t.dataset.quickgame){ pickGame(+t.dataset.quickgame); return; }
+  if (t.dataset.setmode){ setMode(t.dataset.setmode); return; }
+  if (t.dataset.gogame){ const id = +t.dataset.gogame; setMode('game'); pickGame(id); return; }
+  if (t.dataset.gopass){ const id = t.dataset.gopass; setMode('pass'); pickPass(id); return; }
+  if (t.dataset.bub==='game'){ clearGame(); return; }
+  if (t.dataset.bub==='gpasses'){ S.gpasses = passesFor(gameEv()).map(p=>p.id); S.page = 1; render(); return; }
+  if (t.dataset.bub==='gpass'){ toggleIn(S.gpasses, t.dataset.id); S.page = 1; render(); return; }
+  if (t.dataset.open){ S.open = S.open===t.dataset.open ? null : t.dataset.open; renderFilters(); return; }
+  if (t.dataset.pg){ const pages = Math.max(1, Math.ceil(tableRows().length/PER)); S.page = {first:1, prev:S.page-1, next:S.page+1, last:pages}[t.dataset.pg]; renderView(); return; }
+  if (t.dataset.sort){ const k = t.dataset.sort; S.sort = {key:k, dir: S.sort.key===k ? -S.sort.dir : (k==='count'||k.startsWith('ev')||k.startsWith('tm')||['gscan','gused','gheld','gpct'].includes(k)?-1:1)}; S.page = 1; renderView(); return; }
+  if (t.dataset.view){ setView(t.dataset.view); return; }
+  if (t.dataset.bub==='pass'){ clearPass(); return; }
+  if (t.dataset.bub==='events'){ S.teams = passTeams(curPass()); S.events = passEvents(curPass()).map(e=>e.id); S.page = 1; render(); return; }
+  if (t.dataset.bub){ toggleIn(S.events, +t.dataset.id); S.page = 1; render(); return; }
+  if (t.dataset.side){ e.preventDefault(); if (t.dataset.side==='pass-usage'){ S.version='future'; render(); } else if (t.dataset.side==='attendees-list'){ S.version='today'; S.sort={key:'eid',dir:1}; render(); } return; }
+  if (t.id==='csv'){ exportCsv(); return; }
+  if (t.id==='apply'){ S.open = null; S.page = 1; render(); return; }
+  if (t.id==='t_unused'){ S.unused = !S.unused; S.page = 1; render(); return; }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.pick; if (!k) return;
+  const v = k==='event' ? +e.target.value : e.target.value;
+  if (k==='pass'){ pickPass(v); return; }
+  if (k==='game'){ pickGame(+v); return; }
+  if (k==='gpass'){ toggleIn(S.gpasses, v); S.page = 1; renderFilters(); renderView(); return; }
+  toggleIn(k==='pass' ? S.passes : k==='team' ? S.teams : S.events, v);
+  if (k==='team' && S.teams.includes(v)) EVENTS.filter(x=>x.team===v).forEach(x => { if (!S.events.includes(x.id)) S.events.push(x.id); });
+  S.page = 1; renderFilters(); renderView();
+});
+document.addEventListener('input', e => {
+  if (e.target.classList.contains('psearch')){ const q = e.target.value.trim().toLowerCase(); const pop = e.target.closest('.pop,.ns-pop');
+    pop.querySelectorAll('label').forEach(l => { l.style.display = !q || l.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+    pop.querySelectorAll('.sep').forEach(d => { d.style.display = q ? 'none' : ''; }); return; }
+  if (e.target.id==='q'){ S.q = e.target.value; S.page = 1; renderView(); } });
+function exportCsv(){
+  const cols = columns().filter(c=>c[0]!=='gopen'); const rows = sorted(tableRows());
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const csv = [cols.map(c=>q(c[2]?`${c[1]} (${c[2]})`:c[1])).join(',')].concat(rows.map(r => cols.map(([k]) => q(k.startsWith('ev') && S.view==='holder' && S.version==='future' ? (r[k] ? 'Yes '+r[k] : '') : r[k])).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = S.version==='today' ? 'attendees-season-list.csv' : `pass-usage-${S.view}.csv`; a.click();
+}
+
+render();
+</script>
+</body>
+</html>
